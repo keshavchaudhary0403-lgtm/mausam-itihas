@@ -172,9 +172,6 @@ button{cursor:pointer}
 .ins .yr{font:inherit;font-weight:700;border:0;background:none;padding:0;color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 50%,transparent);text-underline-offset:3px;cursor:pointer}
 .ins .yr:hover{color:var(--accent)}
 .link-btn{font:inherit;font-size:.86rem;font-weight:600;border:0;background:none;padding:0;color:var(--accent);cursor:pointer}
-.fd{cursor:pointer;border:1px solid transparent}
-.fd:hover{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
-.fd .more{font-size:.74rem;font-weight:600;color:var(--accent);margin-top:2px}
 #yearTable tbody tr{cursor:pointer}
 #yearTable td.dl{text-decoration:underline dotted;text-underline-offset:3px}
 section[id],#actuals{scroll-margin-top:92px}
@@ -296,18 +293,25 @@ h3{font-family:var(--f-display);font-size:1.1rem;font-weight:600;margin:0}
 
 /* forecast */
 .fc{display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));gap:10px;overflow-x:auto;padding:10px 4px 8px;margin:-10px -4px -4px;scroll-snap-type:x mandatory;scroll-padding-inline:4px}
-.fd{scroll-snap-align:start;background:var(--bg2);border-radius:var(--r-md);padding:14px 12px;display:flex;flex-direction:column;gap:6px;transition:transform .25s}
-.fd:hover{transform:translateY(-4px)}
-.fd .dn{font-weight:600;font-size:.9rem}
-.fd svg{width:34px;height:34px}
-.fd .w{font-size:.78rem;color:var(--muted);min-height:2.3em;line-height:1.3}
-.fd .tt{font-family:var(--f-mono);font-size:.95rem}
-.fd .tt b{color:var(--hot);font-weight:500}.fd .tt em{font-style:normal;color:var(--cold)}
+.fd{scroll-snap-align:start;background:var(--glass-strong);border:1px solid var(--line);border-radius:var(--r-md);padding:14px;display:flex;flex-direction:column;min-width:0;cursor:pointer;transition:transform .25s,border-color .25s,box-shadow .25s}
+.fd:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:0 8px 18px -12px rgba(15,23,38,.35)}
+.fd.today{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.fd .top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.fd .dn{font-weight:600;font-size:.9rem;white-space:nowrap}
+.fd.today .dn{color:var(--accent)}
+.fd svg{width:36px;height:36px;flex:none;margin:-4px -4px -4px 0}
+.fd .tt{display:flex;align-items:baseline;gap:8px;margin-top:12px;font-family:var(--f-display);line-height:1;letter-spacing:-.03em}
+.fd .tt b{font-weight:800;font-size:1.9rem}
+.fd .tt em{font-style:normal;font-weight:600;font-size:1.1rem;color:var(--muted)}
+.fd .wk{position:relative;height:5px;border-radius:99px;background:var(--line);margin-top:12px;overflow:hidden}
+.fd .wk i{position:absolute;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,var(--cold),var(--warm))}
+.fd .w{font-size:.82rem;color:var(--muted);min-height:2.6em;line-height:1.3;margin-top:12px}
 .delta{align-self:flex-start;font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:99px}
 .delta.up{background:color-mix(in srgb,var(--hot) 16%,transparent);color:var(--hot)}
 .delta.down{background:color-mix(in srgb,var(--cold) 16%,transparent);color:var(--cold)}
 .delta.flat{background:var(--line);color:var(--muted)}
-.fd .r{font-size:.76rem;color:var(--rain)}
+.fd .r{font-size:.8rem;font-weight:600;color:var(--rain);white-space:nowrap;margin-top:6px}
+.fd .r.dry{font-weight:400;color:var(--muted)}
 .fd .spread .sl{display:block;font-family:var(--f-body);font-size:.66rem;letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
 .fd .spread{white-space:nowrap;font-size:.72rem;color:var(--muted);border-top:1px dashed var(--line-strong);padding-top:6px;margin-top:2px;font-family:var(--f-mono);line-height:1.5}
 
@@ -1478,12 +1482,20 @@ function renderForecast() {
   if (!d && fcLoading) return;
   if (!d) { $("#forecast").innerHTML = `<div class="muted" style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center">The forecast couldn't load. <button class="chip" type="button" id="retryFc">Try again</button><small style="width:100%;color:var(--faint)">${esc(fcErr)}</small></div>`; const b = $("#retryFc"); if (b) b.onclick = () => loadForecast(); return; }
   $("#fcNote").textContent = `Tap a day for its hour-by-hour forecast. Forecast from ${fcSource}${d.time.length < 7 ? ` (${d.time.length} days available)` : ""}.`;
+  // each day's low-to-high bar is drawn on one scale for the whole week
+  const wLo = Math.min(...d.temperature_2m_min), wSpan = Math.max(...d.temperature_2m_max) - wLo || 1;
   $("#forecast").innerHTML = d.time.map((t, i) => {
     const dn = i === 0 ? "Today" : new Date(t + "T12:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric" });
     const pp = d.precipitation_probability_max?.[i];
-    return `<div class="fd" role="button" tabindex="0" data-i="${i}" aria-label="Hourly details for ${dn}"><span class="dn">${dn}</span>${icon(d.weather_code[i])}<span class="w">${WMO[d.weather_code[i]] || ""}</span>
-      <span class="tt"><b>${Math.round(d.temperature_2m_max[i])}°</b> / <em>${Math.round(d.temperature_2m_min[i])}°</em></span>
-      <span class="r">${f1(d.precipitation_sum[i])} mm${pp != null ? ` · ${pp}% chance` : ""}</span><span class="more">Hourly ›</span></div>`;
+    const hi = d.temperature_2m_max[i], lo = d.temperature_2m_min[i], mm = d.precipitation_sum[i] ?? 0;
+    const wet = [mm >= .05 ? `${f1(mm)} mm` : "", pp ? `${pp}%${mm >= .05 ? "" : " chance"}` : ""].filter(Boolean).join(" · ");
+    const cond = WMO[d.weather_code[i]] || "";
+    return `<div class="fd${i === 0 ? " today" : ""}" role="button" tabindex="0" data-i="${i}" aria-label="${dn}: ${cond}, high ${Math.round(hi)}°, low ${Math.round(lo)}°, ${wet ? `rain or snow ${wet}` : "dry"}. Open hourly details">
+      <span class="top"><span class="dn">${dn}</span>${icon(d.weather_code[i])}</span>
+      <span class="tt"><b>${Math.round(hi)}°</b><em>${Math.round(lo)}°</em></span>
+      <span class="wk"><i style="left:${((lo - wLo) / wSpan * 100).toFixed(1)}%;right:${(100 - (hi - wLo) / wSpan * 100).toFixed(1)}%"></i></span>
+      <span class="w">${cond}</span>
+      <span class="r${wet ? "" : " dry"}">${wet || "Dry"}</span></div>`;
   }).join("");
   $$("#forecast .fd").forEach(c => { const go = () => openDay(+c.dataset.i); c.onclick = go; c.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
 }
