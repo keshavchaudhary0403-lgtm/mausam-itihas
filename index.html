@@ -361,6 +361,7 @@ tbody tr:hover{background:var(--bg2)}
 .map-s{position:relative;padding:10px 16px;border-bottom:1px solid var(--line)}
 .map-s input{width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:999px;background:var(--glass-strong)}
 #mapRes{position:absolute;z-index:1100;left:16px;right:16px;top:calc(100% - 4px);max-height:min(44vh,340px);overflow:auto;padding:6px;border:1px solid var(--line-strong);border-radius:16px;background:var(--bg2);box-shadow:0 20px 50px -18px rgba(0,0,0,.45)}
+#palBody p,#mapRes p{overflow-wrap:anywhere}
 #mapRes p{margin:0;padding:10px;font-size:.9rem}
 #map{height:min(48vh,460px);width:100%;background:var(--bg2)}
 .map-f{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px}
@@ -762,6 +763,7 @@ async function fromNominatim(q, signal) {
 }
 /* A point pasted from Google Maps: a full link, "28.61, 77.20", or 28°36'50.0"N 77°12'32.0"E */
 const SHORT_LINK = /(maps\.app\.goo\.gl|goo\.gl\/maps)/i;
+const LINK_HELP = "No location in India found in that link. In Google Maps, press and hold the spot (right-click on a computer), copy the coordinates it shows, and paste them here.";
 const SHORT_HELP = "Short Google Maps links don't contain the location. In Google Maps, press and hold the spot (right-click on a computer), copy the coordinates it shows, and paste them here.";
 function parsePoint(q) {
   let t = q.trim(), m, lat, lon, name = "";
@@ -787,6 +789,7 @@ async function search(q) {
   if (SHORT_LINK.test(q)) { $("#palBody").innerHTML = `<p class="muted" style="padding:10px;margin:0">${SHORT_HELP}</p>`; results = []; return; }
   const coord = parsePoint(q);
   if (coord) { draw(q, [], [], [], coord, false); return; }
+  if (/^https?:/i.test(q)) { $("#palBody").innerHTML = `<p class="muted" style="padding:10px;margin:0">${LINK_HELP}</p>`; results = []; return; }
   const nomP = q.length >= 3 ? fromNominatim(q, sig).catch(() => []) : Promise.resolve([]);
   const [ph, om] = await Promise.allSettled([fromPhoton(q, sig), fromOM(q, sig)]);
   if (sig.aborted) return;
@@ -938,7 +941,7 @@ async function mapSearch(q) {
   if (SHORT_LINK.test(q)) { mapNote(SHORT_HELP); return; }
   const pt = parsePoint(q);
   if (pt) { goHit(pt); return; }
-  if (/^https?:/i.test(q)) { mapNote("No location in India found in that link. Copy the coordinates from Google Maps and paste them here."); return; }
+  if (/^https?:/i.test(q)) { mapNote(LINK_HELP); return; }
   mapNote("Searching…");
   const [ph, om] = await Promise.all([fromPhoton(q, sig, "").catch(() => []), fromOM(q, sig).catch(() => [])]);
   if (sig.aborted) return;
