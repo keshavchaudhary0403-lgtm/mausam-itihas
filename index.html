@@ -253,30 +253,42 @@ section[id],#actuals{scroll-margin-top:92px}
 .badge{display:inline-block;vertical-align:middle;margin-left:8px;font-family:var(--f-body);font-size:.66rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--line);color:var(--muted)}
 .badge.solid{background:var(--accent);color:var(--accent-ink)}
 h3{font-family:var(--f-display);font-size:1.1rem;font-weight:600;margin:0}
-.ax-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.ax-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ax-pick{display:flex;align-items:center;gap:8px}
 .ax-bar select{-webkit-appearance:none;appearance:none;padding:9px 38px 9px 16px;border:1px solid var(--line-strong);border-radius:999px;font-weight:500;line-height:1.2;cursor:pointer;
   background:var(--glass-strong) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d6a80' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/14px 14px}
 :root[data-theme="dark"] .ax-bar select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa7bd' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
 .ax-bar select:hover{border-color:var(--accent)}
-.ax-step{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);background:var(--glass-strong);border-radius:999px;padding:8px 14px;font-weight:500;font-size:.88rem;transition:border-color .2s}
+.ax-step{display:grid;place-items:center;width:38px;height:38px;flex:none;border:1px solid var(--line-strong);background:var(--glass-strong);border-radius:50%;transition:border-color .2s}
 .ax-step:hover{border-color:var(--accent)}
 .ax-step svg{width:14px;height:14px}
 .icon-btn.sm{width:36px;height:36px;font-size:1.2rem;line-height:1}
 .icon-btn.sm:disabled,.ax-step:disabled{opacity:.35;cursor:default;transform:none}
-.ax-quick{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
-@media (max-width:620px){.ax-quick{margin-left:0}}
-.ax-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.ax-sum div{background:var(--bg2);border-radius:var(--r-md);padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
-.ax-sum span{font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.ax-sum b{font-family:var(--f-display);font-size:1.35rem;font-weight:800;letter-spacing:-.02em}
-.ax-sum small{font-size:.78rem;color:var(--muted)}
-.chart-box.big{height:400px}
+#axSeg{background:var(--glass-strong)}
+@media (max-width:620px){#axSeg{display:flex;width:100%}#axSeg button{flex:1 1 auto;padding:7px 4px;font-size:.75rem}.ax-pick{width:100%}.ax-pick select{flex:1;min-width:0}}
+.ax-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ax-sum div,.ax-panel{background:var(--glass-strong);border:1px solid var(--line);border-radius:var(--r-md);min-width:0}
+.ax-sum div{padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.ax-sum span{font-size:.86rem;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:8px}
+.ax-sum span i{width:8px;height:8px;border-radius:50%}
+.ax-sum b{font-family:var(--f-display);font-size:1.9rem;line-height:1.1;font-weight:800;letter-spacing:-.03em}
+.ax-sum b em{font-style:normal;font-size:.55em;font-weight:600;letter-spacing:0;color:var(--muted);margin-left:4px}
+.ax-sum small{font-size:.82rem;color:var(--muted)}
+.ax-panel{padding:16px;margin-top:10px}
+.ax-ph{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;margin-bottom:10px}
+.ax-ph small{color:var(--muted);font-weight:400;font-size:.82rem;font-family:var(--f-body);letter-spacing:0;margin-left:6px}
+.ax-key{display:flex;gap:4px;margin-inline:-8px}
+.ax-key button{display:flex;align-items:center;gap:7px;border:0;background:none;padding:4px 8px;border-radius:99px;font-size:.82rem;color:var(--muted)}
+.ax-key button:hover{color:var(--ink)}
+.ax-key button[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
+.ax-key i{width:14px;height:3px;border-radius:9px}
+.chart-box.big{height:340px}
 .chart-box.temp{height:250px}
 .chart-box.rain{height:140px}
-.chart-box.big-rain{height:170px}
+.chart-box.big-rain{height:150px}
 .sub-lab{display:flex;align-items:center;gap:8px;font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:14px 0 6px}
 .sub-lab i{width:8px;height:8px;border-radius:50%}
-.card-h + .sub-lab, .ax-sum + .sub-lab{margin-top:4px}
+.card-h + .sub-lab{margin-top:4px}
 @media (max-width:720px){.ax-sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.chart-box.big{height:300px}.chart-box.temp{height:220px}.chart-box.rain,.chart-box.big-rain{height:130px}}
 /* date explorer */
@@ -447,24 +459,32 @@ footer a{color:inherit}
 
       <section class="card section reveal pre" id="actuals">
         <div class="card-h">
-          <div><h2>Daily actuals <span class="badge solid">Actual readings</span></h2><p>Recorded high, low and rainfall for every day, with no averaging. Shows the last 12 months by default. Switch to 5, 10 or 15 years, or pick any year and month back to <span id="axFrom"></span>.</p></div>
+          <div><h2>Daily actuals</h2><p>High, low and rainfall for every single day, back to <span id="axFrom"></span>.</p></div>
         </div>
         <div class="ax-bar">
-          <button class="ax-step" type="button" id="axPrev" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg><span>Previous</span></button>
-          <select id="axYear" aria-label="Year"></select>
-          <select id="axMonth" aria-label="Month"></select>
-          <button class="ax-step" type="button" id="axNext" hidden><span>Next</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
-          <span class="ax-quick">
-            <button class="chip" type="button" data-ax="30">Last 30 days</button>
-            <button class="chip" type="button" data-ax="365">Last 12 months</button>
-            <button class="chip" type="button" data-ax="1826" data-yrs="5">5 years</button>
-            <button class="chip" type="button" data-ax="3652" data-yrs="10">10 years</button>
-            <button class="chip" type="button" data-ax="5479" data-yrs="15">15 years</button>
-          </span>
+          <div class="seg small" id="axSeg" role="group" aria-label="Time range"><span class="pill"></span>
+            <button type="button" data-ax="30">30 days</button>
+            <button type="button" data-ax="365">12 months</button>
+            <button type="button" data-ax="1826" data-yrs="5">5 years</button>
+            <button type="button" data-ax="3652" data-yrs="10">10 years</button>
+            <button type="button" data-ax="5479" data-yrs="15">15 years</button>
+          </div>
+          <div class="ax-pick">
+            <button class="ax-step" type="button" id="axPrev" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
+            <select id="axYear" aria-label="Year"></select>
+            <select id="axMonth" aria-label="Month"></select>
+            <button class="ax-step" type="button" id="axNext" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+          </div>
         </div>
         <div class="ax-sum" id="axSum"></div>
-        <div class="sub-lab"><i style="background:var(--hot)"></i>Temperature (°C), actual daily high and low</div><div class="chart-box big"><canvas id="axChart"></canvas></div>
-        <div class="sub-lab"><i style="background:var(--rain)"></i>Rainfall (mm), actual daily total</div><div class="chart-box rain big-rain"><canvas id="axRain"></canvas></div>
+        <div class="ax-panel">
+          <div class="ax-ph"><h3>Temperature<small>°C</small></h3><div class="ax-key" id="axKey"><button type="button" data-ds="0" aria-pressed="true"><i style="background:var(--hot)"></i>Daily high</button><button type="button" data-ds="1" aria-pressed="true"><i style="background:var(--cold)"></i>Daily low</button></div></div>
+          <div class="chart-box big"><canvas id="axChart"></canvas></div>
+        </div>
+        <div class="ax-panel">
+          <div class="ax-ph"><h3>Rainfall<small>mm per day</small></h3></div>
+          <div class="chart-box rain big-rain"><canvas id="axRain"></canvas></div>
+        </div>
         <p class="muted" id="axCap" style="font-size:.82rem;margin:8px 0 0"></p>
       </section>
     </main>
@@ -1265,22 +1285,23 @@ function axRows() {
   if (axSpan) { const from = addDays(rows[rows.length - 1].date, -axSpan + 1); return rows.filter(r => r.date >= from); }
   return rows.filter(r => r.y === +axY && (axM === "all" || r.m === +axM));
 }
-const SPAN_LABEL = { 30: "Last 30 days", 365: "Last 12 months", 1826: "Last 5 years", 3652: "Last 10 years", 5479: "Last 15 years" };
 function syncAxSelects() {
   const yrs = Array.from({ length: END_Y - OLDEST_Y + 1 }, (_, k) => END_Y - k);
   $("#axFrom").textContent = OLDEST_Y;
-  $("#axYear").innerHTML = (axSpan ? `<option value="span">${SPAN_LABEL[axSpan] || "Recent"}</option>` : "") + yrs.map(y => `<option value="${y}">${y}</option>`).join("");
+  $("#axYear").innerHTML = (axSpan ? `<option value="span">Pick a year</option>` : "") + yrs.map(y => `<option value="${y}">${y}</option>`).join("");
   $("#axMonth").innerHTML = `<option value="all">All months</option>` + MON.map((m, i) => `<option value="${i + 1}">${m}</option>`).join("");
   $("#axYear").value = axSpan ? "span" : axY; $("#axMonth").value = axSpan ? "all" : axM;
   const stepOK = !axSpan, unit = axM === "all" ? "year" : "month";
   $("#axPrev").hidden = $("#axNext").hidden = !stepOK;
   if (stepOK) {
     const y = +axY, m = axM === "all" ? 0 : +axM, last = rows[rows.length - 1];
-    $("#axPrev").querySelector("span").textContent = `Previous ${unit}`; $("#axNext").querySelector("span").textContent = `Next ${unit}`;
+    for (const [b, t] of [["#axPrev", `Previous ${unit}`], ["#axNext", `Next ${unit}`]]) { $(b).title = t; $(b).setAttribute("aria-label", t); }
     $("#axPrev").disabled = unit === "year" ? y <= OLDEST_Y : y * 100 + m <= OLDEST_Y * 100 + 1;
     $("#axNext").disabled = unit === "year" ? y >= END_Y : y * 100 + m >= last.y * 100 + last.m;
   }
-  $$(".ax-quick .chip").forEach(c => c.style.cssText = +c.dataset.ax === axSpan ? "background:var(--ink);color:var(--bg)" : "");
+  $$("#axSeg button").forEach(c => c.setAttribute("aria-pressed", +c.dataset.ax === axSpan));
+  $("#axSeg .pill").style.opacity = axSpan ? 1 : 0;       // no range is active while a single year is shown
+  requestAnimationFrame(() => movePill($("#axSeg")));
 }
 async function showYear() {
   if (!axSpan && !rows.some(r => r.y === +axY)) await loadYear(+axY);
@@ -1321,7 +1342,11 @@ $("#axMonth").addEventListener("change", e => {
 });
 $("#axPrev").addEventListener("click", () => axStep(-1));
 $("#axNext").addEventListener("click", () => axStep(1));
-$$(".ax-quick .chip").forEach(c => c.addEventListener("click", async () => {
+$$("#axKey button").forEach(b => b.addEventListener("click", () => {
+  const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on);
+  if (charts.ax) { charts.ax.setDatasetVisibility(+b.dataset.ds, on); charts.ax.update(); }
+}));
+$$("#axSeg button").forEach(c => c.addEventListener("click", async () => {
   axSpan = +c.dataset.ax; axM = "all";
   const n = +c.dataset.yrs || 0, from = END_Y - n; years = n || 1;
   if (n && !(rows.length && rows[0].y <= from)) { try { await loadYear(from, END_Y); } catch (e) { return; } }
@@ -1338,17 +1363,18 @@ function renderActuals() {
   let hi = rs[0], lo = rs[0], wet = rs[0], tot = 0, rainy = 0;
   for (const r of rs) { if (r.tmax > hi.tmax) hi = r; if (r.tmin < lo.tmin) lo = r; if (r.rain > wet.rain) wet = r; tot += r.rain; if (r.rain >= 2.5) rainy++; }
   $("#axSum").innerHTML = `
-    <div><span>Highest</span><b style="color:var(--hot)">${f1(hi.tmax)}°</b><small>${fmtDate(hi.date)}</small></div>
-    <div><span>Lowest</span><b style="color:var(--cold)">${f1(lo.tmin)}°</b><small>${fmtDate(lo.date)}</small></div>
-    <div><span>Wettest day</span><b style="color:var(--rain)">${f1(wet.rain)} mm</b><small>${wet.rain > 0 ? fmtDate(wet.date) : "no rain"}</small></div>
-    <div><span>Total rain</span><b>${tot < 10 ? f1(tot) : f0(tot)} mm</b><small>${rainy} rainy days</small></div>`;
+    <div><span><i style="background:var(--hot)"></i>Highest</span><b>${f1(hi.tmax)}°</b><small>${fmtDate(hi.date)}</small></div>
+    <div><span><i style="background:var(--cold)"></i>Lowest</span><b>${f1(lo.tmin)}°</b><small>${fmtDate(lo.date)}</small></div>
+    <div><span><i style="background:var(--rain)"></i>Wettest day</span><b>${f1(wet.rain)}<em>mm</em></b><small>${wet.rain > 0 ? fmtDate(wet.date) : "no rain"}</small></div>
+    <div><span><i style="background:var(--rain)"></i>Total rain</span><b>${tot < 10 ? f1(tot) : Math.round(tot).toLocaleString("en-IN")}<em>mm</em></b><small>${rainy} rainy days</small></div>`;
   const nRec = rs.filter(r => r.recent).length; void 0;
   $("#axCap").textContent = `${rs.length.toLocaleString("en-IN")} days shown, ${fmtDate(rs[0].date)} to ${fmtDate(rs.at(-1).date)}. Larger dots mark the highest and lowest reading.${nRec ? ` The last ${nRec} day${nRec > 1 ? "s" : ""} (dashed) come from the latest weather analysis and can shift slightly once the full archive catches up, usually within 5 days.` : ""}`;
   const n = rs.length, many = n > 400, hot = css("--hot"), cold = css("--cold"), rain = css("--rain"), ink = css("--ink");
   const iHi = rs.indexOf(hi), iLo = rs.indexOf(lo);
   const pr = (i0) => ctx => ctx.dataIndex === i0 ? 6 : (n <= 62 ? 2.5 : 0);
   const dashRecent = { borderDash: ctx => rs[ctx.p1DataIndex]?.recent ? [4, 3] : undefined };
-  const o = tempOpts();
+  const o = tempOpts(); o.plugins.legend.display = false;
+  const shown = k => $(`#axKey [data-ds="${k}"]`).getAttribute("aria-pressed") === "true";
   o.animation = n > 1500 || RM ? false : { duration: 600 };
   o.plugins.tooltip.callbacks = {
     title: it => fmtDate(rs[it[0].dataIndex].date) + (rs[it[0].dataIndex].recent ? " · recent, provisional" : ""),
@@ -1356,19 +1382,19 @@ function renderActuals() {
   };
   o.scales.x.ticks = { color: css("--muted"), autoSkip: true, maxTicksLimit: window.innerWidth < 600 ? 5 : 10, maxRotation: 0,
     callback: (v, i) => { const d = rs[i]?.date; if (!d) return ""; const [y, m, dd] = d.split("-"); return n > 400 ? `${MON[+m - 1]} ${y}` : `${+dd} ${MON[+m - 1]}`; } };
-  o.scales.y.grace = "8%";
+  o.scales.y.grace = "8%"; o.scales.y.ticks.maxTicksLimit = 7;
     charts.ax = new Chart($("#axChart"), {
     data: {
       labels: rs.map(r => r.date),
       datasets: [
-        { type: "line", label: "High (actual)", data: rs.map(r => r.tmax), borderColor: hot, backgroundColor: hot, borderWidth: many ? 1.2 : 2, tension: many ? 0 : .25, pointRadius: pr(iHi), pointHoverRadius: 5, pointBackgroundColor: hot, segment: dashRecent },
-        { type: "line", label: "Low (actual)", data: rs.map(r => r.tmin), borderColor: cold, backgroundColor: cold, borderWidth: many ? 1.2 : 2, tension: many ? 0 : .25, pointRadius: pr(iLo), pointHoverRadius: 5, pointBackgroundColor: cold, segment: dashRecent },
+        { type: "line", label: "High", hidden: !shown(0), fill: { target: 1, above: rgba(hot, .1), below: rgba(hot, .1) }, pointBorderColor: css("--card"), pointBorderWidth: ctx => ctx.dataIndex === iHi ? 2.5 : 0, data: rs.map(r => r.tmax), borderColor: hot, backgroundColor: hot, borderWidth: many ? 1 : 1.75, tension: many ? 0 : .25, pointRadius: pr(iHi), pointHoverRadius: 5, pointBackgroundColor: hot, segment: dashRecent },
+        { type: "line", label: "Low", hidden: !shown(1), pointBorderColor: css("--card"), pointBorderWidth: ctx => ctx.dataIndex === iLo ? 2.5 : 0, data: rs.map(r => r.tmin), borderColor: cold, backgroundColor: cold, borderWidth: many ? 1 : 1.75, tension: many ? 0 : .25, pointRadius: pr(iLo), pointHoverRadius: 5, pointBackgroundColor: cold, segment: dashRecent },
       ]
     },
     options: o,
     plugins: [{ id: "extLabels", afterDatasetsDraw(ch) {
-      const c = ch.ctx; c.save(); c.font = "600 11px Geist, system-ui, sans-serif"; c.textAlign = "center";
-      [[0, iHi, hot, `${f1(hi.tmax)}°`, -10], [1, iLo, cold, `${f1(lo.tmin)}°`, 18]].forEach(([ds, i, col, txt, dy]) => {
+      const c = ch.ctx; c.save(); c.font = "600 12px Geist, system-ui, sans-serif"; c.textAlign = "center";
+      [[0, iHi, hot, `${f1(hi.tmax)}°`, -13], [1, iLo, cold, `${f1(lo.tmin)}°`, 21]].forEach(([ds, i, col, txt, dy]) => {
         const meta = ch.getDatasetMeta(ds); if (meta.hidden) return; const pt = meta.data[i]; if (!pt) return;
         c.fillStyle = col; c.fillText(txt, Math.min(Math.max(pt.x, 24), ch.width - 24), pt.y + dy);
       });
