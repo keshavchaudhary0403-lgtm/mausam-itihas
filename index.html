@@ -358,7 +358,11 @@ tbody tr:hover{background:var(--bg2)}
 .map-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
 .map-h b{display:block;font-family:var(--f-display);font-size:1.1rem}
 .map-h small{color:var(--muted);font-size:.84rem}
-#map{height:min(58vh,460px);width:100%;background:var(--bg2)}
+.map-s{position:relative;padding:10px 16px;border-bottom:1px solid var(--line)}
+.map-s input{width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:999px;background:var(--glass-strong)}
+#mapRes{position:absolute;z-index:1100;left:16px;right:16px;top:calc(100% - 4px);max-height:min(44vh,340px);overflow:auto;padding:6px;border:1px solid var(--line-strong);border-radius:16px;background:var(--bg2);box-shadow:0 20px 50px -18px rgba(0,0,0,.45)}
+#mapRes p{margin:0;padding:10px;font-size:.9rem}
+#map{height:min(48vh,460px);width:100%;background:var(--bg2)}
 .map-f{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px}
 .map-f input{flex:1 1 180px;min-width:0;padding:10px 14px;border:1px solid var(--line-strong);border-radius:999px;background:var(--glass-strong)}
 .map-f .num{font-size:.8rem}
@@ -469,8 +473,12 @@ footer a{color:inherit}
 <div class="pal-back" id="mapBack" hidden>
   <div class="pal mapbox" role="dialog" aria-modal="true" aria-label="Pick a spot on the map">
     <div class="map-h">
-      <div><b>Pick a spot on the map</b><small>Tap where you are, or drag the pin. Zoom in for small villages.</small></div>
+      <div><b>Pick a spot on the map</b><small>Search, tap the map, or paste a Google Maps link or coordinates.</small></div>
       <button class="icon-btn sm" type="button" id="mapClose" aria-label="Close map">✕</button>
+    </div>
+    <div class="map-s">
+      <input id="mapQ" type="text" placeholder="Search a place, or paste from Google Maps" aria-label="Search the map or paste from Google Maps" autocomplete="off" enterkeyhint="search">
+      <div id="mapRes" hidden></div>
     </div>
     <div id="map"></div>
     <div class="map-f">
@@ -720,8 +728,8 @@ const NEW_DISTRICTS = new Set(("Hapur Shamli Sambhal Amethi Kasganj Amroha Palwa
 const plain = t => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const distName = d => d ? (/district|tahsil|taluk|tehsil|mandal|block/i.test(d) ? d : `${d} district`) : "";
 const near = (a, b) => Math.abs(a.lat - b.lat) < .06 && Math.abs(a.lon - b.lon) < .06;
-async function fromPhoton(q, signal) {
-  const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=12&lang=en&bbox=68,6,98,37.5&osm_tag=place`, { signal });
+async function fromPhoton(q, signal, tag = "&osm_tag=place") {
+  const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=12&lang=en&bbox=68,6,98,37.5${tag}`, { signal });
   const j = await r.json();
   return (j.features || []).filter(f => (f.properties.countrycode || "").toUpperCase() === "IN" && f.properties.name).map(f => {
     const pr = f.properties, [lon, lat] = f.geometry.coordinates;
@@ -752,11 +760,33 @@ async function fromNominatim(q, signal) {
     return { name: nm, lat, lon, elev: null, kind: x.addresstype || x.type, area: plain(a.county || a.state_district || ""), state: fixState(a.state || "", lat, lon), hq: NEW_DISTRICTS.has(nm.toLowerCase()) };
   });
 }
+/* A point pasted from Google Maps: a full link, "28.61, 77.20", or 28°36'50.0"N 77°12'32.0"E */
+const SHORT_LINK = /(maps\.app\.goo\.gl|goo\.gl\/maps)/i;
+const SHORT_HELP = "Short Google Maps links don't contain the location. In Google Maps, press and hold the spot (right-click on a computer), copy the coordinates it shows, and paste them here.";
+function parsePoint(q) {
+  let t = q.trim(), m, lat, lon, name = "";
+  if (/^https?:\/\//i.test(t)) {
+    try { t = decodeURIComponent(t); } catch (e) {}
+    m = [...t.matchAll(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/g)].pop()
+      || t.match(/[?&](?:q|query|ll|destination)=(?:loc:)?(-?\d+(?:\.\d+)?),[\s+]*(-?\d+(?:\.\d+)?)/)
+      || t.match(/\/(?:search|place)\/(-?\d+\.\d+),[\s+]*(-?\d+\.\d+)/)
+      || t.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+    if (!m) return null;
+    lat = +m[1]; lon = +m[2];
+    const n = t.match(/\/maps\/place\/([^/@]+)/);
+    if (n && !/^[\d\s.,+°'"NSEW-]+$/.test(n[1])) name = n[1].replace(/\+/g, " ").split(",")[0].trim();
+  } else if ((m = t.match(/^\(?\s*(-?\d{1,2}(?:\.\d+)?)\s*°?\s*N?\s*[,\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*°?\s*E?\s*\)?$/i))) { lat = +m[1]; lon = +m[2]; }
+  else if ((m = t.match(/^(\d{1,2})°\s*(\d{1,2})['′’]\s*([\d.]+)["″”]\s*N[,\s]+(\d{1,3})°\s*(\d{1,2})['′’]\s*([\d.]+)["″”]\s*E$/i))) { lat = +m[1] + m[2] / 60 + m[3] / 3600; lon = +m[4] + m[5] / 60 + m[6] / 3600; }
+  else return null;
+  return lat > 5 && lat < 38 && lon > 67 && lon < 99 ? { lat, lon, name } : null;
+}
 const mapSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>';
 async function search(q) {
   sAbort?.abort(); sAbort = new AbortController(); const sig = sAbort.signal;
   $("#palBody").innerHTML = `<div class="pal-sec"><span class="spinner" style="display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:8px"></span>Searching</div>`;
-  const coord = q.match(/^\s*(-?\d{1,2}(?:\.\d+)?)\s*[,\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/);
+  if (SHORT_LINK.test(q)) { $("#palBody").innerHTML = `<p class="muted" style="padding:10px;margin:0">${SHORT_HELP}</p>`; results = []; return; }
+  const coord = parsePoint(q);
+  if (coord) { draw(q, [], [], [], coord, false); return; }
   const nomP = q.length >= 3 ? fromNominatim(q, sig).catch(() => []) : Promise.resolve([]);
   const [ph, om] = await Promise.allSettled([fromPhoton(q, sig), fromOM(q, sig)]);
   if (sig.aborted) return;
@@ -766,7 +796,7 @@ async function search(q) {
   if (sig.aborted) return;
   draw(q, A, B, C, coord, false);
 }
-function draw(q, A, B, C, coord, more) {
+function mergePlaces(A, B, C) {
   const list = [];
   for (const o of B) {
     const twin = A.find(p => near(p, o)) || C.find(p => near(p, o));
@@ -777,14 +807,16 @@ function draw(q, A, B, C, coord, more) {
     const d = x.hq ? distName(x.name) : x.dist ? distName(x.dist) : (x.area && x.area !== x.name ? x.area : "");
     x.admin = [d, x.state].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(", ");
   }
-  const KIND = { city: "City", town: "Town", village: "Village", hamlet: "Hamlet", isolated_dwelling: "Hamlet", suburb: "Area", neighbourhood: "Area", locality: "Locality", municipality: "Town" };
+  return list;
+}
+const KIND = { city: "City", town: "Town", village: "Village", hamlet: "Hamlet", isolated_dwelling: "Hamlet", suburb: "Area", neighbourhood: "Area", locality: "Locality", municipality: "Town" };
+function draw(q, A, B, C, coord, more) {
+  const list = mergePlaces(A, B, C);
   results = []; let h = "";
   if (coord) {
-    const lat = +coord[1], lon = +coord[2];
-    if (lat > 5 && lat < 38 && lon > 67 && lon < 99) {
-      results.push({ go: () => { closePal(); openMap([lat, lon]); setTimeout(() => map && setPin(lat, lon), 400); } });
-      h += `<div class="pal-sec">Coordinates</div>` + optHTML(pinSvg, `${lat.toFixed(4)}, ${lon.toFixed(4)}`, "Open this point on the map", 0);
-    }
+    const { lat, lon, name } = coord;
+    results.push({ go: () => openMap([lat, lon], { name }) });
+    h += `<div class="pal-sec">Coordinates</div>` + optHTML(pinSvg, name || `${lat.toFixed(4)}, ${lon.toFixed(4)}`, "Open this point on the map", 0);
   }
   if (list.length) {
     h += `<div class="pal-sec">Places</div>`;
@@ -863,33 +895,70 @@ function loadLeaflet() {
   });
   return leafletReady;
 }
-async function openMap(center) {
+async function openMap(center, drop) {
   closePal(); $("#mapBack").hidden = false;
   try { await loadLeaflet(); } catch (e) { $("#mapBack").hidden = true; toast("The map couldn't load. Check your connection and try again.", { err: true }); return; }
   const c = center || [place.lat, place.lon];
   if (!map) {
     map = L.map("map", { zoomControl: true }).setView(c, 12);
-    const street = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap contributors" });
-    const sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, attribution: "Imagery © Esri" });
-    street.addTo(map); L.control.layers({ Map: street, Satellite: sat }, null, { position: "topright" }).addTo(map);
-    map.on("click", e => setPin(e.latlng.lat, e.latlng.lng));
+    const esri = (n, o) => L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 18, attribution: "Map © Esri and contributors", ...o });
+    const street = esri("World_Street_Map");      // clear English labels; OSM names more small villages, often in local scripts
+    const sat = L.layerGroup([esri("World_Imagery"), esri("Reference/World_Transportation"), esri("Reference/World_Boundaries_and_Places")]);
+    const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap contributors" });
+    street.addTo(map); L.control.layers({ "Map": street, "Satellite": sat, "OpenStreetMap (more villages)": osm }, null, { position: "topright" }).addTo(map);
+    map.on("click", e => { hideMapRes(); setPin(e.latlng.lat, e.latlng.lng); });
   } else map.setView(c, 12);
   setTimeout(() => map.invalidateSize(), 60);
-  picked = null; $("#mapUse").disabled = true; $("#mapName").value = ""; $("#mapCoords").textContent = "Tap the map";
+  picked = null; $("#mapUse").disabled = true; $("#mapName").value = ""; $("#mapName").dataset.typed = ""; $("#mapCoords").textContent = "Tap the map";
+  $("#mapQ").value = ""; hideMapRes();
   if (pin) { pin.remove(); pin = null; }
+  if (drop) setPin(c[0], c[1], drop);
 }
-async function setPin(lat, lon) {
+async function setPin(lat, lon, known) {
   if (!pin) { pin = L.marker([lat, lon], { draggable: true, icon: L.divIcon({ className: "mi-pin", html: "<span></span>", iconSize: [28, 28], iconAnchor: [14, 28] }) }).addTo(map); pin.on("dragend", () => { const q = pin.getLatLng(); setPin(q.lat, q.lng); }); }
   else pin.setLatLng([lat, lon]);
   picked = { lat: +lat.toFixed(4), lon: +lon.toFixed(4), admin: "" };
   $("#mapCoords").textContent = `${picked.lat.toFixed(4)}, ${picked.lon.toFixed(4)}`;
   $("#mapUse").disabled = false;
-  if (!$("#mapName").dataset.typed) $("#mapName").placeholder = "Finding the name…";
+  if (known?.name) { $("#mapName").value = known.name; $("#mapName").dataset.typed = ""; }
+  if (known?.name && known.admin) { picked.admin = known.admin; return; }
+  if (!known?.name && !$("#mapName").dataset.typed) { $("#mapName").value = ""; $("#mapName").placeholder = "Finding the name…"; }
   const me = picked, nm = await nameFor(lat, lon);
   if (me !== picked) return;
   $("#mapName").placeholder = "Name this place";
-  if (nm) { picked.admin = nm.admin; if (!$("#mapName").dataset.typed) $("#mapName").value = nm.name; }
+  if (nm) { picked.admin = nm.admin; if (!known?.name && !$("#mapName").dataset.typed) $("#mapName").value = nm.name; }
 }
+/* search inside the map: villages, towns and landmarks, or a point pasted from Google Maps */
+let mTimer, mAbort, mHits = [];
+function hideMapRes() { clearTimeout(mTimer); mAbort?.abort(); mHits = []; $("#mapRes").hidden = true; }
+function mapNote(t) { $("#mapRes").innerHTML = `<p class="muted">${esc(t)}</p>`; $("#mapRes").hidden = false; }
+function goHit(p) { if (!map) return; hideMapRes(); $("#mapQ").blur(); map.setView([p.lat, p.lon], 14); setPin(p.lat, p.lon, p); }
+async function mapSearch(q) {
+  mAbort?.abort(); mAbort = new AbortController(); const sig = mAbort.signal; mHits = [];
+  if (SHORT_LINK.test(q)) { mapNote(SHORT_HELP); return; }
+  const pt = parsePoint(q);
+  if (pt) { goHit(pt); return; }
+  if (/^https?:/i.test(q)) { mapNote("No location in India found in that link. Copy the coordinates from Google Maps and paste them here."); return; }
+  mapNote("Searching…");
+  const [ph, om] = await Promise.all([fromPhoton(q, sig, "").catch(() => []), fromOM(q, sig).catch(() => [])]);
+  if (sig.aborted) return;
+  // Photon guesses loosely at landmarks, so keep only those whose name contains the first word typed
+  const w = plain(q).toLowerCase().split(/[\s,]+/)[0];
+  let list = mergePlaces(ph.filter(p => KIND[p.kind] || p.name.toLowerCase().includes(w)), om, []);
+  if (!list.length) { const C = await fromNominatim(q, sig).catch(() => []); if (sig.aborted) return; list = mergePlaces([], [], C); }
+  if (!list.length) { mapNote("No match. Try a nearby town, or paste the coordinates from Google Maps."); return; }
+  mHits = list.slice(0, 10);
+  $("#mapRes").innerHTML = mHits.map((p, i) => optHTML(pinSvg, p.name, [KIND[p.kind], p.admin || "India"].filter(Boolean).join(" · "), i)).join("");
+  $$("#mapRes .opt").forEach(o => { o.onclick = () => goHit(mHits[+o.dataset.i]); });
+}
+$("#mapQ").addEventListener("input", e => {
+  hideMapRes(); const q = e.target.value.trim();
+  if (q.length >= 2) mTimer = setTimeout(() => mapSearch(q), 300);
+});
+$("#mapQ").addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  e.preventDefault(); if (mHits.length) goHit(mHits[0]);
+});
 $("#mapName").addEventListener("input", e => { e.target.dataset.typed = e.target.value ? "1" : ""; });
 $("#mapClose").addEventListener("click", () => { $("#mapBack").hidden = true; });
 $("#mapBack").addEventListener("click", e => { if (e.target.id === "mapBack") $("#mapBack").hidden = true; });

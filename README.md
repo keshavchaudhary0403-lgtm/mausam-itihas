@@ -6,7 +6,7 @@ A single static page (`index.html`) with no build step. Data comes from the brow
 
 - **History and forecast:** [Open-Meteo](https://open-meteo.com/) (ERA5 reanalysis, multi-model forecast)
 - **Place search:** Open-Meteo geocoding, Photon and Nominatim (OpenStreetMap)
-- **Map picker:** Leaflet with OpenStreetMap and Esri imagery
+- **Map picker:** Leaflet with Esri street and satellite maps (English labels), OpenStreetMap as an option; accepts pasted Google Maps links and coordinates
 
 ## Deploy
 
